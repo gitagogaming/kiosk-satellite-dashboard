@@ -150,7 +150,7 @@
 
     let media = null;
     if (room.media && room.media.entity) {
-      media = makeMedia(room.media, shape === 'round' || root.classList.contains('density-compact'));
+      media = makeMedia({ ...room.media, speakerPlayers: room.speakerPlayers }, shape === 'round' || root.classList.contains('density-compact'));
       if (shape !== 'round') {
         controls.appendChild(rise(media));
         media.onvisibility = (v) => setClass(view, 'with-media', v); // the main card makes room

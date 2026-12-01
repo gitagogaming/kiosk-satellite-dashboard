@@ -12,7 +12,7 @@ menu:        { items: [{ name, icon, shape?: 'round' | 'wide', link | script | i
 devices:     { '<Kiosk Satellite device name>': '<room key>' | { room: '<room key>', theme?: '<theme>' } }
 defaultRoom: '<room key>'
 alerts:      [{ entity, icon, on?, unit?, digits?, showWhen? }]
-rooms:       { <key>: { title, icon, sensors, modes, main, lights, media, player, music?, events?, background?, fade? } }
+rooms:       { <key>: { title, icon, sensors, modes, main, lights, media, player, speakerPlayers?, music?, events?, background?, fade? } }
 ```
 
 The arrangement is not configurable: it follows the screen. A square screen (the round
@@ -88,6 +88,7 @@ The order of `rooms` is the order in the room menu. Each room has:
 | `lights` | Light tiles: tap toggles, long-press (or the dots) opens the detail panel. A room with one light needs no tiles: `main` alone is enough |
 | `media` | A media player card, shown while `showWhen` matches (or always) |
 | `player` | The Music Assistant player (or group of players) the menu's favourites play on, for the kiosks that belong to this room |
+| `speakerPlayers` | Optional allowlist of Music Assistant players the room's media cards can join or transfer playback to; omit it to discover all Music Assistant players |
 | `music` | On the Show, a card under the dial for the room's `player`: what it plays, or your favourites to play there (see [The music card](#the-music-card)) |
 | `events` | What the room's Home Assistant calendars hold: how many among the sensors, and a list (see [Events](#events)) |
 | `background`, `fade` | The room's own picture or colour behind it, and how far it fades, over the theme's (see [Theme](#theme)) |
@@ -102,9 +103,32 @@ modes:   { entity, name, icon }
 main, lights: { entity, name, icon, controls?: ['select.x', 'number.y'] }
 media:   { entity, name, icon, showWhen?: { entity, state } }
 player:  'media_player.x'
+speakerPlayers: ['media_player.kitchen_speakers', 'media_player.office_speakers']  // optional filter
 music:   ['radio', 'playlist']
 events:  { calendars: ['calendar.x' | { entity, color }], period?, max?, chip?, lines?, link? }
 ```
+
+### Joining and moving Music Assistant playback
+
+The room's `music` card and its separate `media` card offer speaker controls when the
+player shown by that card belongs to Music Assistant. The kiosk discovers Music Assistant
+media players from Home Assistant's entity registry; players that are unavailable are
+left out. `speakerPlayers`, when set, limits the destinations offered by either card:
+
+```js
+player: 'media_player.living_room_speakers',
+speakerPlayers: ['media_player.kitchen_speakers', 'media_player.office_speakers'],
+music: ['radio', 'playlist'],
+```
+
+Leave `speakerPlayers` out to offer every available Music Assistant player. Tap the speaker
+button to open the dashboard's native detail panel. A speaker with grouping support can be
+joined to, or removed from, the current player's group. While the current player has music
+playing or paused, **Move** transfers its Music Assistant queue to the selected destination
+and starts playback there. Grouping and queue transfer are Home Assistant actions; their
+availability depends on the Music Assistant players and their providers. A media card for a
+player from another integration keeps its existing controls and does not show Music
+Assistant speaker controls.
 
 - **Scripted modes.** A mode with `turnOn` and `turnOff` runs those scripts instead of
   toggling its entity, which then only shows the state. The example's projector works
@@ -245,6 +269,9 @@ music: ['radio', 'playlist'],     // or one of them
   room on screen (the menu's play on the kiosk's own room's).
 - **While it plays**, what it plays: the cover, the title, pause, next and the volume.
   Pausing it brings the favourites back.
+- **Speakers.** The speaker button remains available with the favourites and while
+  playing. It joins or leaves compatible speakers, or moves a playing/paused queue to
+  another Music Assistant player. `speakerPlayers` in the room can limit the choices.
 - The dial makes room for it. While the room's `media` card shows, the music card steps
   aside.
 - It needs the room's `player`; without one there is no card. The Spot has none: its

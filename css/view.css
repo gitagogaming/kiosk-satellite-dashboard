@@ -205,6 +205,15 @@ span.title-btn { cursor: default; }
 .media.compact .media-art { width: 4rem; height: 4rem; }
 .media.compact .media-volume, .media.compact .media-sources { display: none; }
 .media.off .media-art { color: var(--muted); }
+.speaker-control { position: relative; flex: none; }
+.speaker-toggle { color: var(--accent); }
+.speaker-list { display: flex; flex-direction: column; }
+.speaker-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0.35rem; min-height: 2.4rem; padding: 0.35rem 0; border-top: var(--border-w) solid var(--border); }
+.speaker-row:first-child { border-top: 0; }
+.speaker-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 0.3rem; color: var(--text); font-size: 0.8rem; }
+.speaker-action { padding: 0 0.55rem; width: 70px; }
+.music-tools { display: flex; align-items: center; justify-content: space-between; min-height: 2rem; }
+.music-tools .speaker-control { margin-left: auto; }
 
 /* -------------------------------------------------------------- music */
 /* A room's music card (js/music.js): the media card while the room's
@@ -224,6 +233,7 @@ span.title-btn { cursor: default; }
   border-radius: var(--r); background: var(--surface); border: var(--border-w) solid var(--border); padding: 0.65rem 0.7rem;
   display: flex; flex-direction: column; justify-content: center; gap: 0.45rem;
 }
+.music-favs .fav-switch { align-self: flex-start; }
 .music .fav-switch { align-self: flex-start; padding: 0.15rem; box-shadow: none; }
 .music .fav-switch button { height: 1.7rem; padding: 0 0.7rem; font-size: 0.75rem; }
 .music-strip { display: flex; gap: 0.5rem; overflow-x: auto; overscroll-behavior: contain; touch-action: pan-x; scroll-snap-type: x proximity; scrollbar-width: none; }

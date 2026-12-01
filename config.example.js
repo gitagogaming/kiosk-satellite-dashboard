@@ -120,6 +120,8 @@ window.KIOSK_CONFIG = {
   //                  e.g. the palette / preset / speed / intensity entities WLED creates.
   //                  A room with one light needs no tiles: `main` alone is enough.
   // media            a player card, shown while showWhen holds (or always)
+  // speakerPlayers   optional allowlist for the Music Assistant speakers offered by
+  //                  the music and media cards; omit it to discover them automatically
   // player           the Music Assistant player (or group of players) the menu's
   //                  favourites play on, for the kiosks that belong to this room
   // music            on the Show, a card under the dial for the room's player: while
@@ -204,6 +206,10 @@ window.KIOSK_CONFIG = {
         showWhen: { entity: 'input_boolean.projector', state: 'on' }, // <-- entity
       },
       player: 'media_player.living_room_speakers', // <-- entity (Music Assistant group)
+      speakerPlayers: [
+        'media_player.bedroom_speakers',
+        'media_player.office_speakers',
+      ],
       music: ['radio', 'playlist'],
       background: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=1280&q=75&auto=format&fit=crop', // <-- your picture
       fade: 0.6,

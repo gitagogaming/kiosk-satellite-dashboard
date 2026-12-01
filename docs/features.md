@@ -50,6 +50,10 @@ What the page does, screen by screen. [Configuration](configuration.md) says how
   controls, closes it.
 - **Media card.** Artwork, title, transport, volume and source chips for a media player,
   shown only while `showWhen` matches (the projector is on). Compact on small screens.
+  When it shows a Music Assistant player, its speaker button opens the native detail panel
+  for joining or leaving compatible players, or moving the playing queue to another player;
+  the room's music card offers the same control while showing favourites as well as while
+  playing.
 - **Events.** What a room's Home Assistant calendars hold today, this week, this month or
   next: how many, after the sensors, and a list that a swipe scrolls through, a line just
   above the main light on the Spot, a wide tile first among the lights on the Show, the
@@ -73,7 +77,10 @@ What the page does, screen by screen. [Configuration](configuration.md) says how
   name. A script or a favourite says what it did in a short toast.
 - **Music card.** On the Show, a room can have a card under the dial for its speakers:
   while they play nothing, the favourites in a strip, a tap to play one there; while they
-  play, the cover and title with pause, next and the volume.
+  play, the cover and title with pause, next and the volume. A speaker control can join
+  or leave compatible Music Assistant players or move the current queue to another
+  player. Music Assistant players are discovered automatically; a room can limit the
+  choices with `speakerPlayers`.
 - **Themes.** Twelve to choose from: dark, light, Nord, E-ink, an amber CRT, a handheld
   console's greens, two desktops of the early 2000s, steampunk brass, a starship's
   console, and two that move: Matrix's falling code and a synthwave sunset. One for the whole house or one per kiosk, each with its own accent colour, or

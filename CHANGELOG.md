@@ -7,6 +7,12 @@ zip of the files to copy to Home Assistant ([Updating](docs/setup.md#updating)).
 
 ## Unreleased
 
+### Added
+
+- **Join and move Music Assistant speakers** from the room's music or media card. Players
+  are discovered automatically; a room can limit the choices with `speakerPlayers`
+  ([Configuration](docs/configuration.md#joining-and-moving-music-assistant-playback)).
+
 ## 1.5.1 - 2026-10-30
 
 ### Fixed

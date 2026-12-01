@@ -27,7 +27,7 @@ need Node.js 22 or later, and Google Chrome for the checks; Python 3 only to add
 | `js/touch.js` | Press, long-press, drag and swipe; the slider |
 | `js/overlays.js` | The backdrop the menus open over |
 | `js/controls.js` | Sensors, mode chips, the dial, the main control, light tiles |
-| `js/media.js` | The media card |
+| `js/media.js` | The media card, Music Assistant player discovery and speaker controls |
 | `js/events.js` | A room's events: asking its calendars, the count, the list, the panel's rows |
 | `js/view.js` | Building the room views, switching between them, the clock |
 | `js/room-menu.js` | The room menu, and the lights it counts and turns off |
@@ -37,7 +37,7 @@ need Node.js 22 or later, and Google Chrome for the checks; Python 3 only to add
 | `js/menu.js` | The menu: its items, the Spot's ring, the Show's rail and folders, links |
 | `js/popover.js` | The detail panel and its tabs, or the room's events |
 | `js/main.js` | Boot: which kiosk, which room, which shape; the status pill |
-| `tools/mock-ha.mjs` | A stand-in for Home Assistant |
+| `tools/mock-ha.mjs` | A stand-in for Home Assistant, including Music Assistant player discovery, grouping and queue transfer |
 | `tools/shoot.mjs` | The check suite: runs the files in `tools/checks/` in order |
 | `tools/checks/harness.mjs` | Headless Chrome, touch input, the mock's test hooks, shared helpers |
 | `tools/checks/*.mjs` | The checks, by part of the page: the Spot, the Show, Kiosk Satellite, the room menu, the menu, signing in, the themes, Settings, the alerts, the events, the music card |
@@ -167,9 +167,10 @@ to 10:00: what Home Assistant is asked, their order, the count, the Spot's line 
 Show's tile and a swipe through them, the panel and Open calendar, an event added, none,
 a calendar that does not answer, each period, the list's lines and length), the
 music card (the favourites and the switch, one played on the room's player, what plays
-with its volume and pause, the media card taking its place, none on the Spot or without
-a player), and the page where the integration serves it (its files from there, what it
-says without `config.js`, the integration at the page's version).
+with its volume and pause, speaker discovery and filtering, join, leave and queue move on
+both card surfaces and on the Spot, the media card taking its place, none without a player),
+and the page where the integration serves it (its files from there, what it says without
+`config.js`, the integration at the page's version).
 
 The suite does not run Home Assistant, so not the integration's Python either: try a
 change to it on a real Home Assistant, with the page copied into its `www/` as a

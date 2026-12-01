@@ -11,7 +11,7 @@
   'use strict';
   const K = window.Kiosk;
   const { el, esc, icon, toast } = K;
-  const { pressFx, makeMedia, favoriteKinds, folderItems, favoritesSwitch, favoritesNote, onFavorites, addCover, playFavorite, loadFavorites } = K;
+  const { pressFx, makeMedia, makeSpeakerControls, favoriteKinds, folderItems, favoritesSwitch, favoritesNote, onFavorites, addCover, playFavorite, loadFavorites } = K;
 
   // A room's music: the kinds of favourites its card offers, and the player
   // they play on. null without, or without a player.
@@ -23,7 +23,7 @@
     if (!room.player) console.warn(`config.js: the music of "${room.title}" plays on the room's player, and it has none`);
     else {
       const kinds = favoriteKinds({ favorites: room.music });
-      if (kinds.length) music = { kinds, player: room.player };
+      if (kinds.length) music = { kinds, player: room.player, speakerPlayers: room.speakerPlayers };
     }
     read.set(room, music);
     return music;
@@ -33,7 +33,12 @@
     const folder = { favorites: music.kinds, items: [] };
     const node = el('div', 'music');
     const favs = el('div', 'music-favs');
-    const now = makeMedia({ entity: music.player, icon: 'music', showWhen: { state: ['playing', 'buffering'] } }, false);
+    const now = makeMedia({ entity: music.player, icon: 'music', speakerPlayers: music.speakerPlayers, showWhen: { state: ['playing', 'buffering'] } }, false);
+    const tools = el('div', 'music-tools');
+    const speakers = makeSpeakerControls(music.player, music.speakerPlayers);
+    let hasSwitch = false;
+    speakers.onvisibility = (visible) => { tools.hidden = !hasSwitch && !visible; };
+    tools.appendChild(speakers);
     node.append(favs, now);
     // The favourites of the kind picked, redrawn when Music Assistant or the
     // switch changes them; the same kind where the strip was scrolled to.
@@ -43,6 +48,9 @@
       const picked = sw && sw.querySelector('.on').textContent, key = JSON.stringify([picked, note, items.map((it) => [it.name, it.cover])]);
       if (key === drawn) return;
       drawn = key;
+      hasSwitch = !!sw;
+      tools.replaceChildren(...(sw ? [sw] : []), speakers);
+      tools.hidden = !sw && speakers.hidden;
       const strip = el('div', 'music-strip');
       for (const it of items) {
         const b = el('button', 'music-fav', `<span class="music-cover">${icon(it.icon)}</span><span class="music-name">${esc(it.name)}</span>`);
@@ -53,7 +61,7 @@
         strip.appendChild(b);
       }
       const was = favs.querySelector('.music-strip'), left = was && picked === kind ? was.scrollLeft : 0;
-      favs.replaceChildren(...(sw ? [sw] : []), note ? el('div', 'music-note', esc(note)) : strip);
+      favs.replaceChildren(tools, note ? el('div', 'music-note', esc(note)) : strip);
       strip.scrollLeft = left;
       kind = picked;
     };
@@ -61,6 +69,7 @@
     draw();
     // the favourites while nothing plays, asked for again as it stops
     now.onvisibility = (playing) => {
+      if (playing) speakers.close();
       favs.hidden = playing;
       if (!playing) loadFavorites(music.kinds);
     };

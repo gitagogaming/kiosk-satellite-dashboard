@@ -2,7 +2,7 @@
 // A stand-in for Home Assistant to try the page without an instance:
 // serves this folder (at /, /local/kiosk/ and, as the integration does,
 // /local/kiosk_dashboard/), answers the WebSocket API subset the page uses
-// (auth, subscribe_entities, call_service, config/entity_registry/get) and
+// (auth, subscribe_entities, call_service, Music Assistant entity discovery) and
 // fakes the login endpoints, Music Assistant's library (its favourites,
 // with covers) and two calendars' events. It signs in as Home Assistant does: a login's token runs out,
 // and a refused token ends the connection. The entities match the ones in
@@ -102,7 +102,7 @@ set('media_player.apple_tv', 'off', {
 // the menu's scripts and the Music Assistant players its favourites play on
 set('script.find_alex_phone', 'off');
 set('script.find_sam_phone', 'off');
-for (const id of MA_PLAYERS) set(id, 'idle', { supported_features: MA_FEATURES, volume_level: 0.3 });
+for (const id of MA_PLAYERS) set(id, 'idle', { supported_features: MA_FEATURES, volume_level: 0.3, device_class: 'speaker', group_members: [id] });
 // the bedroom's calendars (their events below)
 set('calendar.family', 'off', { friendly_name: 'Family', message: 'Lunch with Sam', all_day: false });
 set('calendar.work', 'off', { friendly_name: 'Work', message: 'Quarterly review', all_day: false });
@@ -167,7 +167,7 @@ function getEvents(c, m) {
 // Radio Paradise's does not load: both keep their icon.
 const MA_ENTRY = 'mock-music-assistant';   // the config entry of its integration
 const MA_PLAYERS = ['media_player.bedroom_speakers', 'media_player.living_room_speakers', 'media_player.office_speakers'];
-const MA_FEATURES = 1 | 4 | 16 | 32 | 128 | 256 | 1024 | 4096 | 16384;   // pause, volume, previous, next, on, off, volume steps, stop, play
+const MA_FEATURES = 1 | 4 | 16 | 32 | 128 | 256 | 1024 | 4096 | 16384 | 524288;   // pause, volume, transport, grouping
 const cover = (name) => `/mock/cover/${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.svg`;
 const libItem = (media_type, uri, name, image = cover(name), favorite = true) => ({ media_type, uri, name, version: '', image, favorite, explicit: null });
 const LIBRARY = () => ({
@@ -233,6 +233,22 @@ function apply(domain, service, data = {}, target = {}) {
         st.s = 'playing';
         Object.assign(st.a, { media_title: it ? it.name : data.media_id, media_artist: it && it.media_type === 'radio' ? 'Live radio' : 'Music Assistant', entity_picture: (it && it.image) || '/mock/art.svg' });
         touch(id);
+      } else if (service === 'transfer_queue') {
+        const source = states[data.source_player];
+        if (source) {
+          const attrs = ['media_title', 'media_artist', 'media_series_title', 'media_album_name', 'media_content_id', 'media_content_type', 'entity_picture'];
+          for (const key of attrs) {
+            if (source.a[key] == null) delete st.a[key];
+            else st.a[key] = source.a[key];
+          }
+          st.s = data.auto_play ? 'playing' : source.s;
+          source.s = 'idle';
+          for (const key of attrs) delete source.a[key];
+          source.a.group_members = [data.source_player];
+          st.a.group_members = [id];
+          touch(data.source_player);
+          touch(id);
+        }
       }
       continue;
     }
@@ -243,7 +259,20 @@ function apply(domain, service, data = {}, target = {}) {
     }
     if (d === 'select' || d === 'input_select') { if (service === 'select_option') { st.s = data.option; touch(id); } continue; }
     if (d === 'number' || d === 'input_number') { if (service === 'set_value') { st.s = String(data.value); touch(id); } continue; }
-    if (d === 'media_player') { media(st, service, data); touch(id); continue; }
+    if (d === 'media_player') {
+      if (service === 'join' && MA_PLAYERS.includes(id)) {
+        const members = [...new Set([id, ...[].concat(data.group_members || [])])];
+        for (const member of members) if (states[member]) { states[member].a.group_members = members; touch(member); }
+      } else if (service === 'unjoin' && MA_PLAYERS.includes(id)) {
+        const members = [].concat(st.a.group_members || [id]).filter((member) => MA_PLAYERS.includes(member));
+        const remaining = members.filter((member) => member !== id);
+        for (const member of members) if (states[member]) {
+          states[member].a.group_members = member === id ? [id] : remaining;
+          touch(member);
+        }
+      } else { media(st, service, data); touch(id); }
+      continue;
+    }
     let on = st.s === 'on';
     if (service === 'toggle') on = !on;
     else if (service === 'turn_on') on = true;
@@ -396,6 +425,14 @@ function onMessage(c, m) {
       if (!states[m.entity_id]) { c.send({ id: m.id, type: 'result', success: false, error: { code: 'not_found', message: 'Entity not found' } }); break; }
       const ma = MA_PLAYERS.includes(m.entity_id);
       c.send({ id: m.id, type: 'result', success: true, result: { entity_id: m.entity_id, platform: ma ? 'music_assistant' : 'mock', config_entry_id: ma ? MA_ENTRY : 'mock-other' } });
+      break;
+    }
+    case 'config/entity_registry/list_for_display': {
+      const entities = Object.keys(states).map((entity_id) => ({
+        ei: entity_id,
+        pl: MA_PLAYERS.includes(entity_id) ? 'music_assistant' : 'mock',
+      }));
+      c.send({ id: m.id, type: 'result', success: true, result: { entities } });
       break;
     }
     case 'ping':

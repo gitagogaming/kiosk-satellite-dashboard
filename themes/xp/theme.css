@@ -90,6 +90,8 @@ html[data-theme="xp"] .bar.off .bar-icon { color: #4b4b4b; }
 html[data-theme="xp"] .tile.on .tile-icon, html[data-theme="xp"] .pop-power { background-color: rgb(var(--tile-rgb)); background-image: var(--xp-shine); color: var(--on-tile); }
 html[data-theme="xp"].shape-round .bar.off .power, html[data-theme="xp"] .popover.off .pop-power { background: var(--xp-button); color: #4b4b4b; border: 1px solid #003c74; }
 
+html[data-theme="xp"] .speaker-action { background: var(--xp-button); border: 1px solid #003c74; color: #000000; }
+
 /* ------------------------------------------- a light: a small window */
 html[data-theme="xp"].shape-wide .tile {
   padding-top: 2.6rem; border: 0.2rem solid #0a4fd6; border-top: 0; border-radius: 0.55rem 0.55rem 0.15rem 0.15rem;
