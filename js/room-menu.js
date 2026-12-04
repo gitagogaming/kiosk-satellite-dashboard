@@ -107,7 +107,12 @@
     setTimeout(() => { if (!roomMenuOpen) roomMenuEl.hidden = true; }, 250);
     undim(closeRoomMenu);
   }
+  function stepRoom(dir) {
+    if (!roomMenu || !roomMenu.keys.length || !dir) return;
+    const current = roomMenu.keys.indexOf(activeRoom());
+    showView(roomMenu.keys[(current + dir + roomMenu.keys.length) % roomMenu.keys.length]);
+  }
   roomMenuEl.addEventListener('pointerdown', armIdle);
 
-  Object.assign(K, { buildRoomMenu, openRoomMenu });
+  Object.assign(K, { buildRoomMenu, openRoomMenu, stepRoom });
 })();

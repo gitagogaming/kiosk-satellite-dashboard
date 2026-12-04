@@ -83,10 +83,12 @@
   // the one before, 0 for neither. Until the finger has moved, taps and
   // long-presses belong to the children (attachPress lets go after 10px,
   // before the swipe takes over); the click a swipe may end with is swallowed.
-  function attachSwipe(target, { onDrag, onEnd }) {
+  function attachSwipe(target, { onDrag, onEnd, ignore }) {
     let pid = null, x0 = 0, y0 = 0, t0 = 0, swiping = false, endedAt = -1e9;
     target.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') { pid = null; swiping = false; return; }
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (ignore && e.target.closest && e.target.closest(ignore)) return;
       pid = e.pointerId; x0 = e.clientX; y0 = e.clientY; t0 = performance.now(); swiping = false;
     });
     target.addEventListener('pointermove', (e) => {
@@ -108,12 +110,49 @@
       swiping = false;
       target.classList.remove('swiping');
       endedAt = performance.now();
-      const dx = e.clientX - x0, flick = Math.abs(dx) > 30 && Math.abs(dx) / (endedAt - t0) > 0.5;
-      onEnd(e.type === 'pointerup' && (Math.abs(dx) > target.clientWidth / 3 || flick) ? (dx < 0 ? 1 : -1) : 0);
+      const dx = e.clientX - x0, distance = Math.abs(dx);
+      const flick = distance > 30 && distance / (endedAt - t0) > 0.35;
+      const threshold = Math.max(48, Math.min(target.clientWidth / 5, 100));
+      onEnd(e.type === 'pointerup' && (distance > threshold || flick) ? (dx < 0 ? 1 : -1) : 0);
     };
     target.addEventListener('pointerup', end);
     target.addEventListener('pointercancel', end);
     target.addEventListener('click', (e) => { if (performance.now() - endedAt < 400) e.stopPropagation(); }, true);
+
+    // On a kiosk's touch screen, claim a sideways gesture before the browser
+    // takes it for page panning. Vertical movement remains available to lists.
+    let touch = null, touchSwiping = false;
+    target.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1 || (ignore && e.target.closest && e.target.closest(ignore))) { touch = null; return; }
+      const p = e.touches[0];
+      touch = { x: p.clientX, y: p.clientY, t: performance.now() };
+      touchSwiping = false;
+    }, { passive: true });
+    target.addEventListener('touchmove', (e) => {
+      if (!touch || e.touches.length !== 1) return;
+      const p = e.touches[0], raw = p.clientX - touch.x;
+      if (!touchSwiping) {
+        if (Math.abs(raw) <= 10 || Math.abs(raw) < Math.abs(p.clientY - touch.y)) return;
+        touchSwiping = true;
+        touch.x += Math.sign(raw) * 10;
+      }
+      if (e.cancelable) e.preventDefault();
+      onDrag(p.clientX - touch.x);
+    }, { passive: false });
+    const endTouch = (e) => {
+      if (!touch) return;
+      const start = touch, p = e.changedTouches[0];
+      touch = null;
+      if (!touchSwiping) return;
+      touchSwiping = false;
+      endedAt = performance.now();
+      const dx = p.clientX - start.x;
+      const distance = Math.abs(dx), flick = distance > 30 && distance / (endedAt - start.t) > 0.35;
+      const threshold = Math.max(48, Math.min(target.clientWidth / 5, 100));
+      onEnd(e.type === 'touchend' && (distance > threshold || flick) ? (dx < 0 ? 1 : -1) : 0);
+    };
+    target.addEventListener('touchend', endTouch, { passive: true });
+    target.addEventListener('touchcancel', endTouch, { passive: true });
   }
 
   // A slider with a label and a value. Fill style (default) or gradient style (a thumb on a colour strip).

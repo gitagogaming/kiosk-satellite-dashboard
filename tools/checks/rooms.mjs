@@ -77,6 +77,10 @@ export async function sevenRooms() {
   const p = await openPage(480, 480);
   await p.s('Page.addScriptToEvaluateOnNewDocument', { source: seven });
   await load(p, 'device=Echo+Spot+Bedroom');
+  await p.drag(140, 210, 20, 210, 8);
+  check(await p.waitFor(`document.querySelector('.view.active').dataset.room === 'living'`), 'spot: a left swipe on empty screen space moves to the next room');
+  await p.drag(20, 210, 140, 210, 8);
+  check(await p.waitFor(`document.querySelector('.view.active').dataset.room === 'bedroom'`), 'spot: a right swipe on empty screen space moves to the previous room');
   await p.tapSel('.view.active .title-btn');
   await sleep(400);
   check(await p.eval(`(() => { const l = document.querySelector('#room-menu .rooms'); return l.children.length === 8 && l.scrollTop === 0 && l.scrollHeight > l.clientHeight; })()`), 'spot, seven rooms: eight rows, the list starts at the top and scrolls');

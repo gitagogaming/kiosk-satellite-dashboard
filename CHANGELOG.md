@@ -7,6 +7,11 @@ zip of the files to copy to Home Assistant ([Updating](docs/setup.md#updating)).
 
 ## Unreleased
 
+### Added
+
+- **Swipe between rooms** on empty screen space: swipe left for the next room or right for the previous one.
+
+
 ## 1.5.1 - 2026-10-30
 
 ### Fixed

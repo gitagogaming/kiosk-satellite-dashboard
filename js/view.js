@@ -6,7 +6,7 @@
 (() => {
   'use strict';
   const K = window.Kiosk;
-  const { CFG, root, states, el, esc, icon, clamp, isLight, isOn, setText, setClass, setVar, warn } = K;
+  const { CFG, root, $, states, el, esc, icon, clamp, isLight, isOn, setText, setClass, setVar, warn } = K;
   const { watch, shownPct, setBrightness, followLight, showWallpaper, pressFx, attachSwipe, closeOverlay } = K;
   const { makeSensor, sensorShown, sensorIds, makeChip, RIM_R, makeDial, makeBar, makeTile, makeMedia, eventsOf, makeEventsChip, makeEventsList } = K;
 
@@ -14,6 +14,11 @@
   const views = {};
   const fits = [];   // each header's fitting of its modes
   let activeKey = null;
+  attachSwipe($('app'), {
+    ignore: '.title, .sensors, .modes, .clock, .main, .lights, .tile, .media, .music, .events, .chip, .slider, button, input, select, textarea, .dots, .room-menu, .menu, .backdrop',
+    onDrag: () => {},
+    onEnd: (dir) => { if (dir) K.stepRoom(dir); },
+  });
 
   function buildView(key, room, canSwitch) {
     const shape = K.shape;
@@ -253,7 +258,6 @@
     if (!nodes.length) return;
     let timer = null;
     const tick = () => {
-      const now = new Date(), pad = (n) => String(n).padStart(2, '0');
       const text = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
       for (const n of nodes) setText(n, text);
       clearTimeout(timer);
